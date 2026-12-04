@@ -89,7 +89,7 @@ DNS: bản ghi `A sports.maox.io.vn -> 103.161.16.159` (IP của VPS).
 
 ```bash
 # 1. Mã nguồn + .env (chạy trên VPS)
-cd /root && git clone git@github.com:t-trv/supersport.git supersports && cd supersports
+mkdir -p /root/products && cd /root/products && git clone git@github.com:t-trv/supersport.git supersports && cd supersports
 cp .env.example .env   # rồi sửa: mật khẩu/SECRET_KEY ngẫu nhiên và các dòng dưới
 #   COMPOSE_FILE=docker-compose.yml:docker-compose.maox.yml
 #   CORS_ORIGINS=https://sports.maox.io.vn
@@ -104,6 +104,6 @@ certbot certonly --webroot -w /root/maox-gateway/webroot -d sports.maox.io.vn
 
 # 3. Gateway: CHỈ thêm khối sau khi bước 2 thành công, nếu không nginx không nạp được file chứng chỉ và cả gateway hỏng
 cd /root/maox-gateway && cp nginx/prod.conf nginx/prod.conf.bak-before-sports
-cat /root/supersports/deploy/supersports.maox.conf >> nginx/prod.conf
+cat /root/products/supersports/deploy/supersports.maox.conf >> nginx/prod.conf
 docker exec maox_gateway nginx -t && docker exec maox_gateway nginx -s reload
 ```
