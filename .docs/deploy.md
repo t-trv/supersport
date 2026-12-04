@@ -82,3 +82,28 @@ Cách đang dùng trên VPS có sẵn gateway `maox_gateway` (mạng `maox-inter
 1. `.env` đặt `COMPOSE_FILE=docker-compose.yml:docker-compose.maox.yml`, `VITE_API_URL=https://<domain>/api`, `MINIO_PUBLIC_URL=https://<domain>/media`, `CORS_ORIGINS=https://<domain>`.
 2. `docker-compose.maox.yml` không publish cổng; `web`, `api`, `minio` nhập mạng `maox-internal` với tên `supersports_web`, `supersports_api`, `supersports_minio`.
 3. Lấy chứng chỉ bằng certbot (webroot), rồi thêm khối trong `deploy/supersports.maox.conf` vào `nginx/prod.conf` của gateway và `nginx -t && nginx -s reload`.
+
+### Lệnh triển khai `sports.maox.io.vn` (làm theo thứ tự)
+
+DNS: bản ghi `A sports.maox.io.vn -> 103.161.16.159` (IP của VPS).
+
+```bash
+# 1. Mã nguồn + .env (chạy trên VPS)
+cd /root && git clone git@github.com:t-trv/supersport.git supersports && cd supersports
+cp .env.example .env   # rồi sửa: mật khẩu/SECRET_KEY ngẫu nhiên và các dòng dưới
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.maox.yml
+#   CORS_ORIGINS=https://sports.maox.io.vn
+#   VITE_API_URL=https://sports.maox.io.vn/api
+#   MINIO_PUBLIC_URL=https://sports.maox.io.vn/media
+docker compose up -d --build
+docker compose exec api python seed.py          # nạp 20 sản phẩm + danh mục (đặt MINIO_PUBLIC_URL trước khi seed)
+docker compose exec api python create_user.py <email> <mat_khau> Admin admin
+
+# 2. Chứng chỉ: chỉ chạy được khi DNS đã trỏ về VPS
+certbot certonly --webroot -w /root/maox-gateway/webroot -d sports.maox.io.vn
+
+# 3. Gateway: CHỈ thêm khối sau khi bước 2 thành công, nếu không nginx không nạp được file chứng chỉ và cả gateway hỏng
+cd /root/maox-gateway && cp nginx/prod.conf nginx/prod.conf.bak-before-sports
+cat /root/supersports/deploy/supersports.maox.conf >> nginx/prod.conf
+docker exec maox_gateway nginx -t && docker exec maox_gateway nginx -s reload
+```
