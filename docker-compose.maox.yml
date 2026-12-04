@@ -1,5 +1,6 @@
 # VPS dùng gateway nginx chung (mạng maox-internal): không publish cổng nào, gateway tự chuyển request vào.
 # Dùng:  COMPOSE_FILE=docker-compose.yml:docker-compose.maox.yml  (đặt trong .env)
+# Lưu ý: mạng maox-internal dùng chung, tên dịch vụ (minio, api, web) trùng giữa các stack; luôn dùng tên container supersports_*.
 # Gateway cần route: / -> supersports_web:80, /api/ -> supersports_api:8000, /media/ -> supersports_minio:9000 (xem deploy/supersports.maox.conf)
 services:
   db:
@@ -17,6 +18,9 @@ services:
     restart: unless-stopped
     ports: !reset []
     networks: [default, maox-internal]
+    environment:
+      # Tên dịch vụ "minio" trùng với MinIO của các stack khác trên maox-internal -> gọi theo tên container (duy nhất)
+      MINIO_ENDPOINT: supersports_minio:9000
   web:
     container_name: supersports_web
     restart: unless-stopped
