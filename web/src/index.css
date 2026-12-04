@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+/* Token giao diện (giữ tên cũ để các trang dùng chung): ink = xanh navy, clay = xanh lá nhấn, sand = nền xám nhạt */
+@theme {
+  --color-cream: #ffffff;
+  --color-ink: #0f1b38;
+  --color-body: #1b1b1b;
+  --color-clay: #43a82f;
+  --color-clay-dark: #2e7d22;
+  --color-sand: #f2f2f2;
+  --color-sale: #e11d2e;
+  --color-price: #3987e3;
+  --font-sans: "Nunito Sans", system-ui, sans-serif;
+  --font-serif: "Nunito Sans", system-ui, sans-serif;
+  --font-display: "Nunito Sans", system-ui, sans-serif;
+}
+
+body {
+  @apply bg-cream text-body font-sans;
+}
+.font-serif {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center px-6 py-3 text-sm font-bold tracking-wide uppercase bg-ink text-white rounded-[4px] hover:bg-clay-dark transition disabled:opacity-50;
+}
+.btn-light {
+  @apply bg-white text-ink hover:bg-sand;
+}
+.input {
+  @apply w-full border border-ink/20 bg-white px-4 py-3 text-sm outline-none focus:border-ink rounded-[4px];
+}
+.section-title {
+  @apply text-xl md:text-2xl font-extrabold uppercase text-ink;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee 30s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}

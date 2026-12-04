@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:16-alpine
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  minio:
+    # Image MinIO của Chainguard (không cần build, chạy user không phải root). Miễn phí chỉ có tag latest.
+    image: cgr.dev/chainguard/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-supersportsminio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-supersportsminio-secret}
+    ports:
+      - "9000:9000" # S3 API + ảnh công khai
+      - "9001:9001" # web console
+    volumes:
+      - miniodata:/data
+
+  pgweb:
+    image: sosedoff/pgweb
+    env_file: .env
+    environment:
+      PGWEB_DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable
+    ports:
+      - "8081:8081"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: ./api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-supersportsminio}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-supersportsminio-secret}
+      MINIO_BUCKET: supersports
+      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-http://localhost:9000}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_started # API tự thử lại tới khi MinIO sẵn sàng (storage.ensure_bucket)
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000} # địa chỉ API công khai, được nhúng lúc build
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  miniodata:
