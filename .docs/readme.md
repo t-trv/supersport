@@ -22,5 +22,5 @@
 - web /home/trvv/Workspace/code/99-products/supersports/web
 
 ## tai lieu
-- he thong chi tiet (muc tieu, tech stack, tinh nang, flow, ket qua + anh chup): [he-thong.md](he-thong.md)
+- he thong chi tiet (muc tieu, tech stack, tinh nang, flow, ket qua + anh chup): [he-thong.md](he-thong.md) | ban Word: [he-thong.docx](he-thong.docx)
 - trien khai: [deploy.md](deploy.md) | tai khoan test: [test-accounts.md](test-accounts.md)
